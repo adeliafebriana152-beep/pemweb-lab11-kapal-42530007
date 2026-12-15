@@ -3,8 +3,8 @@ Auth: Lowder2
 https://opengameart.org/content/sea-warfare-set-ships-and-more 
 
 Aset explosion
-Auth: Bleed
-https://opengameart.org/content/simple-explosion-bleeds-game-art
+Auth: JROB774
+https://opengameart.org/content/pixel-explosion-12-frames
 
 Aset splash
 Auth: Julien
