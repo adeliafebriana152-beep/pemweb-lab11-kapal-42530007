@@ -38,3 +38,45 @@ const renderOceanGrid = (containerEl, owner) => {
 
   containerEl.replaceChildren(fragment);
 };
+
+
+// Penempatan Kapal Acak & Penyisipan Gambar Aset
+const placeShipsRandomly = (matrix, boardEl, revealShips) => {
+  FLEET_CONFIG.forEach(({ name, size }) => {
+    let placed = false;
+
+    while (!placed) {
+      const isHorizontal = Math.random() < 0.5;
+      const startRow = Math.floor(Math.random() * GRID_SIZE);
+      const startCol = Math.floor(Math.random() * GRID_SIZE);
+      const coords = [];
+
+      for (let i = 0; i < size; i++) {
+        const r = isHorizontal ? startRow : startRow + i;
+        const c = isHorizontal ? startCol + i : startCol;
+
+        if (r < GRID_SIZE && c < GRID_SIZE && matrix[r][c] === null) {
+          coords.push({ r, c });
+        }
+      }
+
+      if (coords.length === size) {
+        coords.forEach(({ r, c }) => {
+          matrix[r][c] = { shipName: name, hit: false };
+
+          if (revealShips) {
+            const targetCell = boardEl.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+            if (targetCell) {
+              const shipImg = document.createElement('img');
+              shipImg.src = 'assets/ship-player.png';
+              shipImg.alt = name;
+              targetCell.appendChild(shipImg);
+            }
+          }
+        });
+
+        placed = true;
+      }
+    }
+  });
+};
