@@ -7,6 +7,9 @@ const botHpEl = document.querySelector('#bot-hp');
 const turnStatusEl = document.querySelector('#turn-indicator');
 const battleLogEl = document.querySelector('#battle-log');
 const resultModalEl = document.querySelector('#result-modal');
+const totalShotsEl = document.querySelector('#total-shots');
+const hitShotsEl = document.querySelector('#hit-shots');
+const accuracyRateEl = document.querySelector('#accuracy-rate');
 
 // Konfigurasi Armada Kapal (Array of Objects ES6+) -> total 11 petak
 const FLEET_CONFIG = [
@@ -115,6 +118,14 @@ const renderAttackEffect = (cellEl, isHit) => {
   cellEl.replaceChildren(effectImg);
 };
 
+const updateAccuracyStats = () => {
+  const accuracy =
+    state.totalShots === 0 ? 0 : ((state.hitShots / state.totalShots) * 100).toFixed(1);
+  totalShotsEl.textContent = state.totalShots;
+  hitShotsEl.textContent = state.hitShots;
+  accuracyRateEl.textContent = `${accuracy}%`;
+};
+
 const executeBotTurn = () => {
   if (state.isGameOver) return;
 
@@ -148,7 +159,6 @@ const executeBotTurn = () => {
   }
 
   updateScoreboard();
-
   if (state.playerHp <= 0) {
     showGameOverModal(false);
     return;
@@ -170,11 +180,13 @@ boardBotEl.addEventListener('click', (event) => {
 
   if (state.botShots[r][c]) return;
   state.botShots[r][c] = true;
+  state.totalShots++;
   state.isPlayerTurn = false;
 
   const targetShip = state.botMatrix[r][c];
   if (targetShip) {
     targetShip.hit = true;
+    state.hitShots++;
     state.botHp--;
     renderAttackEffect(cell, true);
     addBattleLog(`ANDA MENEMBAK (${r + 1}, ${c + 1}) -> HIT! Mengenai ${targetShip.shipName} musuh!`);
@@ -184,7 +196,7 @@ boardBotEl.addEventListener('click', (event) => {
   }
 
   updateScoreboard();
-
+  updateAccuracyStats();
   if (state.botHp <= 0) {
     showGameOverModal(true);
     return;
@@ -202,6 +214,8 @@ const initGame = () => {
     botShots: createEmptyMatrix(),
     playerHp: 11,
     botHp: 11,
+    totalShots: 0,
+    hitShots: 0,
     isPlayerTurn: true,
     isGameOver: false
   };
@@ -215,6 +229,7 @@ const initGame = () => {
   placeShipsRandomly(state.playerMatrix, boardPlayerEl, true);
   placeShipsRandomly(state.botMatrix, boardBotEl, false);
   updateScoreboard();
+  updateAccuracyStats();
   addBattleLog('Pertempuran dimulai! Bidik koordinat pada Radar Musuh.');
 };
 

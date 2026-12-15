@@ -34,6 +34,18 @@
 
   <!-- Panel Kontrol & Log Pertempuran -->
   <section class="control-section">
+    <div class="stats-panel" aria-label="Statistik Permainan">
+      <p>
+        Tembakan: <strong id="total-shots">0</strong> |
+        Hit: <strong id="hit-shots">0</strong> |
+        Akurasi: <strong id="accuracy-rate">0%</strong>
+      </p>
+      <div class="fleet-status">
+        <span>Status Kapal Musuh:</span>
+        <ul id="enemy-fleet-status"></ul>
+      </div>
+    </div>
+    
     <button id="btn-reset" class="btn-primary" type="button">Mulai Ulang Permainan</button>
     <div class="log-wrapper">
       <h3>Log Pertempuran Real-Time</h3>
