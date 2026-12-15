@@ -10,6 +10,7 @@ const resultModalEl = document.querySelector('#result-modal');
 const totalShotsEl = document.querySelector('#total-shots');
 const hitShotsEl = document.querySelector('#hit-shots');
 const accuracyRateEl = document.querySelector('#accuracy-rate');
+const enemyFleetStatusEl = document.querySelector('#enemy-fleet-status');
 
 // Konfigurasi Armada Kapal (Array of Objects ES6+) -> total 11 petak
 const FLEET_CONFIG = [
@@ -126,6 +127,36 @@ const updateAccuracyStats = () => {
   accuracyRateEl.textContent = `${accuracy}%`;
 };
 
+const renderEnemyFleetStatus = () => {
+  const fragment = document.createDocumentFragment();
+  FLEET_CONFIG.forEach(({ name }) => {
+    const li = document.createElement('li');
+    li.textContent = name;
+    li.dataset.shipName = name;
+    fragment.appendChild(li);
+  });
+  enemyFleetStatusEl.replaceChildren(fragment);
+};
+
+const checkEnemyShipSunk = (shipName) => {
+  let remainingParts = 0;
+  state.botMatrix.forEach((row) => {
+    row.forEach((cell) => {
+      if (cell && cell.shipName === shipName && !cell.hit) {
+        remainingParts++;
+      }
+    });
+  });
+
+  if (remainingParts === 0) {
+    const badgeEl = enemyFleetStatusEl.querySelector(`[data-ship-name="${shipName}"]`);
+    if (badgeEl && !badgeEl.classList.contains('sunk')) {
+      badgeEl.classList.add('sunk');
+      addBattleLog(`${shipName} musuh telah TENGGELAM!`);
+    }
+  }
+};
+
 const executeBotTurn = () => {
   if (state.isGameOver) return;
 
@@ -187,6 +218,7 @@ boardBotEl.addEventListener('click', (event) => {
   if (targetShip) {
     targetShip.hit = true;
     state.hitShots++;
+    checkEnemyShipSunk(targetShip.shipName);
     state.botHp--;
     renderAttackEffect(cell, true);
     addBattleLog(`ANDA MENEMBAK (${r + 1}, ${c + 1}) -> HIT! Mengenai ${targetShip.shipName} musuh!`);
@@ -230,6 +262,7 @@ const initGame = () => {
   placeShipsRandomly(state.botMatrix, boardBotEl, false);
   updateScoreboard();
   updateAccuracyStats();
+  renderEnemyFleetStatus();
   addBattleLog('Pertempuran dimulai! Bidik koordinat pada Radar Musuh.');
 };
 

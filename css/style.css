@@ -162,3 +162,33 @@ body {
   margin-bottom: 14px;
   font-size: 14px;
 }
+.fleet-status {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#enemy-fleet-status {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#enemy-fleet-status li {
+  background: #0f172a;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  font-size: 12px;
+}
+
+#enemy-fleet-status li.sunk {
+  text-decoration: line-through;
+  color: #f87171;
+  border-color: #dc2626;
+  opacity: 0.75;
+}
